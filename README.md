@@ -50,7 +50,7 @@ Open `http://localhost:8793`. The sample [`compose.yaml`](examples/compose.yaml)
   styled standalone HTML, and PDF through the browser's print dialog.
 - **Several documents** in tabs, autosaved to the browser's storage and recovered after a reload or crash.
 - **Validator:** markdownlint runs as you type, with markers in the editor and a problems panel that
-  jumps to the line.
+  jumps to the line and **Fix** corrects the mechanical ones, such as table pipe spacing.
 - **Editing:** formatting toolbar and shortcuts (Ctrl+B, Ctrl+I, Ctrl+E, Ctrl+K), find and replace
   (Ctrl+F), heading outline, word, character and reading-time counts, and synced scrolling.
 

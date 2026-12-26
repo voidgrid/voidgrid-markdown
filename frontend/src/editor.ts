@@ -7,7 +7,7 @@ import { EditorState, type Extension } from "@codemirror/state";
 import { drawSelection, EditorView, highlightActiveLine, keymap, lineNumbers } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { insertLink, wrapSelection } from "./commands";
-import { lintMarkdown, type Problem } from "./lint";
+import { fixMarkdown, lintMarkdown, mapCursor, type Problem } from "./lint";
 
 const theme = EditorView.theme(
   {
@@ -140,6 +140,22 @@ export class Editor {
 
   replaceAll(text: string): void {
     this.view.dispatch({ changes: { from: 0, to: this.view.state.doc.length, insert: text } });
+  }
+
+  /** Applies the automatic lint fixes as one undo step. False when there was nothing to change. */
+  async fixProblems(): Promise<boolean> {
+    const doc = this.view.state.doc;
+    const before = doc.toString();
+    const after = await fixMarkdown(before);
+    // Typed in, or switched tabs, while the linter ran: the result is for a text that is gone.
+    if (after === before || this.view.state.doc !== doc) return false;
+    this.view.dispatch({
+      changes: { from: 0, to: before.length, insert: after },
+      selection: { anchor: mapCursor(before, after, this.view.state.selection.main.head) },
+      scrollIntoView: true,
+      userEvent: "input.fix",
+    });
+    return true;
   }
 
   /** Moves the cursor to a zero-based line and scrolls it to the top of the editor. */

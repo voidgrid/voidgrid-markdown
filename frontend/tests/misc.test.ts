@@ -4,7 +4,7 @@ import { insertBlock, insertLink, prefixLines, setHeading, type Target, TABLE_TE
 import { buildHtmlDocument, documentTitle, htmlFileName } from "../src/export";
 import { FileError, markdownFileName, readTextFile } from "../src/files";
 import { splitFrontMatter } from "../src/frontmatter";
-import { lintMarkdown } from "../src/lint";
+import { fixMarkdown, lintMarkdown, mapCursor } from "../src/lint";
 import { extractOutline } from "../src/outline";
 import { computeStats, formatStats } from "../src/stats";
 
@@ -169,5 +169,27 @@ describe("files", () => {
     await expect(readTextFile(new File([new Uint8Array([1, 2, 0, 3])], "a.bin"))).rejects.toBeInstanceOf(FileError);
     const big = { name: "big.md", size: 11 * 1024 * 1024, arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) } as File;
     await expect(readTextFile(big)).rejects.toThrow("larger than");
+  });
+});
+
+describe("fix", () => {
+  it("fixes table pipes to compact, and the other simple problems", async () => {
+    const out = await fixMarkdown("#Title\n\n|a|b |\n|---|---|\n| 1|2|\n## Next\nsee http://example.com");
+    expect(out).toBe("# Title\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\n## Next\n\nsee <http://example.com>\n");
+    expect(await lintMarkdown(out)).toEqual([]);
+  });
+  it("keeps front matter", async () => {
+    expect(await fixMarkdown("---\ntitle: x\n---\n\n#T\n")).toBe("---\ntitle: x\n---\n\n# T\n");
+  });
+  it("leaves code blocks and unused link definitions alone", async () => {
+    const text = "# T\n\n```make\nall:\n\techo hi\n```\n\n```sh\n$ ls\n```\n\n[unused]: https://example.com\n";
+    expect(await fixMarkdown(text)).toBe(text);
+  });
+  it("keeps the cursor with its text", () => {
+    const before = "#Title\n|a|b|\n";
+    const after = "# Title\n\n| a | b |\n";
+    expect(mapCursor(before, after, before.indexOf("b"))).toBe(after.indexOf("b") - 1);
+    expect(mapCursor(before, after, before.length)).toBe(after.length);
+    expect(mapCursor(before, after, 0)).toBe(0);
   });
 });

@@ -178,6 +178,16 @@ test("lint problems appear in the panel and jump to the line", async ({ page }) 
   await expect(page.locator("#st-cursor")).toHaveText(/^Ln 3,/);
 });
 
+test("fix corrects table pipes, and one undo reverts it", async ({ page }) => {
+  await setText(page, "# Title\n\n|a|b|\n|---|---|\n|1|2|\n");
+  await page.click("#btn-problems");
+  await page.click("#btn-fix");
+  await expect(page.locator(".cm-content")).toContainText("| a | b |");
+  await expect(page.locator("#problem-count")).toHaveText("0");
+  await page.keyboard.press("Control+Z");
+  await expect(page.locator(".cm-content")).toContainText("|a|b|");
+});
+
 test("outline lists headings and jumps to them", async ({ page }) => {
   await setText(page, "# One\n\ntext\n\n## Two\n\nmore\n");
   await page.click("#btn-outline");

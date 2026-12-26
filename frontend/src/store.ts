@@ -55,9 +55,9 @@ Everything stays in your browser. **Open** a file from disk, edit, then **Save**
 - [ ] Press Ctrl+S to save
 
 | Feature | Where |
-| ------- | ----- |
-| Lint    | problems panel |
-| Export  | Export menu |
+| --- | --- |
+| Lint | problems panel |
+| Export | Export menu |
 
 \`\`\`mermaid
 graph LR

@@ -535,6 +535,12 @@ $.btnProblems.addEventListener("click", () => {
   store.updateSettings({ problems: !store.settings.problems });
   applySettings();
 });
+byId("btn-fix", HTMLButtonElement).addEventListener("click", () => {
+  void editor.fixProblems().then((changed) => {
+    if (!changed) toast("Nothing here can be fixed automatically.", true);
+    editor.focus();
+  });
+});
 $.docName.addEventListener("change", () => {
   const name = $.docName.value.trim();
   const doc = currentDoc();

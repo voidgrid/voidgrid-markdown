@@ -122,5 +122,5 @@ export function insertBlock(t: Target, block: string, cursorOffset: number = blo
   });
 }
 
-export const TABLE_TEMPLATE = "| Column | Column |\n| ------ | ------ |\n| Cell   | Cell   |";
+export const TABLE_TEMPLATE = "| Column | Column |\n| --- | --- |\n| Cell | Cell |";
 export const CODE_BLOCK_TEMPLATE = "```\ncode\n```";

@@ -84,7 +84,12 @@ Pick one in the top bar. It applies to the preview and exports and is remembered
 
 markdownlint checks as you type. Warnings appear as underlines and gutter markers, and in the **Problems**
 panel, where a click jumps to the line. Line length (MD013) is off. Front matter is understood, and a
-`title:` in it does not count as a heading.
+`title:` in it does not count as a heading. Tables are expected as `| a | b |` (MD060 `compact`).
+
+**Fix**, in the Problems panel, corrects what can be corrected mechanically: table pipes, blank lines around
+headings, lists and code blocks, heading spacing, list markers, bare URLs, the final newline and the like.
+One Ctrl+Z undoes it. It does not delete unused link definitions or change anything inside code blocks, and
+problems that need a decision, such as a code block without a language, stay listed.
 
 ## Outline
 
